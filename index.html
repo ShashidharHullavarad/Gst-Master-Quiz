@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>GST Master Quiz</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Poppins',sans-serif;min-height:100vh;background:#05101f;color:#fff;overflow-x:hidden;}
+canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.go{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(0,200,150,.04)1px,transparent 1px),linear-gradient(90deg,rgba(0,200,150,.04)1px,transparent 1px);background-size:50px 50px;}
+#app{position:relative;z-index:2;max-width:820px;margin:0 auto;padding:20px;}
+#splash{text-align:center;padding:50px 20px;}
+#splash h1{font-size:2.8rem;font-weight:800;background:linear-gradient(90deg,#00e5a0,#00c8ff,#ffd200,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;animation:pulse 2.5s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.02);}}
+.topic-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 28px;}
+.tc{padding:6px 14px;border-radius:20px;font-size:.75rem;font-weight:600;}
+.btn-s{background:linear-gradient(90deg,#00e5a0,#00c8ff);color:#05101f;border:none;padding:16px 48px;border-radius:50px;font-size:1.1rem;font-weight:800;cursor:pointer;box-shadow:0 6px 30px rgba(0,229,160,.4);transition:all .3s;}
+.btn-s:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,229,160,.6);}
+#quiz{display:none;}
+.hb{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.sb{background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.3);padding:7px 16px;border-radius:20px;font-size:.85rem;font-weight:600;color:#00e5a0;}
+.qc{background:rgba(0,200,255,.1);border:1px solid rgba(0,200,255,.3);padding:7px 16px;border-radius:20px;font-size:.85rem;font-weight:600;color:#00c8ff;}
+.pw{background:rgba(255,255,255,.1);border-radius:10px;height:10px;margin-bottom:18px;overflow:hidden;}
+.pb{height:10px;border-radius:10px;background:linear-gradient(90deg,#00e5a0,#00c8ff,#b721ff);transition:width .5s ease;}
+.cb{display:inline-block;padding:5px 15px;border-radius:20px;font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;}
+.qcard{background:rgba(5,20,40,.8);backdrop-filter:blur(14px);border:1px solid rgba(0,229,160,.2);border-radius:20px;padding:26px;margin-bottom:18px;animation:si .35s ease;box-shadow:0 4px 30px rgba(0,0,0,.4);}
+@keyframes si{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.qt{font-size:1.08rem;font-weight:600;line-height:1.6;margin-bottom:20px;color:#e8f4f8;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:550px){.opts{grid-template-columns:1fr;}}
+.opt{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.15);border-radius:14px;padding:13px 15px;cursor:pointer;font-size:.9rem;font-weight:500;transition:all .22s;text-align:left;color:#d0e8f0;display:flex;align-items:center;gap:10px;font-family:'Poppins',sans-serif;}
+.opt:hover:not(:disabled){background:rgba(0,229,160,.1);border-color:#00e5a0;transform:translateY(-2px);}
+.ol{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;background:rgba(255,255,255,.1);}
+.opt.correct{background:rgba(0,229,160,.2);border-color:#00e5a0;}
+.opt.correct .ol{background:#00e5a0;color:#05101f;}
+.opt.wrong{background:rgba(255,80,80,.15);border-color:#ff5050;animation:fw .45s;}
+.opt.wrong .ol{background:#ff5050;}
+.opt.rc{background:rgba(0,229,160,.18);border-color:#00e5a0;}
+.opt.rc .ol{background:#00e5a0;color:#05101f;}
+@keyframes fw{0%,20%,40%,60%,80%{transform:translateX(-5px);}10%,30%,50%,70%,90%{transform:translateX(5px);}100%{transform:translateX(0);}}
+.exp{background:linear-gradient(135deg,rgba(0,229,160,.08),rgba(0,200,255,.08));border:1px solid rgba(0,229,160,.3);border-radius:14px;padding:16px 20px;margin-top:16px;font-size:.88rem;line-height:1.7;display:none;animation:fi .4s ease;color:#c8e6f0;}
+@keyframes fi{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.exp strong,.exp b{color:#ffd200;}
+.ev{font-weight:700;font-size:1rem;margin-bottom:8px;}
+.desc-badge{display:inline-block;background:linear-gradient(90deg,rgba(255,210,0,.15),rgba(255,107,53,.15));border:1px solid #ffd200;color:#ffd200;padding:5px 16px;border-radius:20px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+textarea#da{width:100%;min-height:130px;background:rgba(255,255,255,.05);border:1.5px solid rgba(0,229,160,.4);border-radius:14px;padding:14px;color:#e8f4f8;font-family:'Poppins',sans-serif;font-size:.9rem;resize:vertical;outline:none;margin-top:6px;transition:border .2s;}
+textarea#da:focus{border-color:#00e5a0;}
+textarea#da:disabled{opacity:.6;}
+.btn-n{display:none;margin:18px auto 0;background:linear-gradient(90deg,#00e5a0,#00c8ff);color:#05101f;border:none;padding:13px 44px;border-radius:50px;font-size:.95rem;font-weight:800;cursor:pointer;transition:all .3s;font-family:'Poppins',sans-serif;}
+.btn-n:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,229,160,.5);}
+.fin{background:linear-gradient(90deg,rgba(255,210,0,.1),rgba(255,107,53,.1));border:1px solid rgba(255,210,0,.35);border-radius:12px;padding:12px 18px;margin-bottom:14px;text-align:center;font-size:.9rem;font-weight:600;color:#ffd200;display:none;}
+#result{display:none;text-align:center;padding:36px 16px;animation:si .5s ease;}
+.re{font-size:4.5rem;margin-bottom:8px;display:block;animation:bnc .8s ease;}
+@keyframes bnc{0%,100%{transform:translateY(0);}40%{transform:translateY(-18px);}60%{transform:translateY(-8px);}}
+#result h2{font-size:2rem;font-weight:800;background:linear-gradient(90deg,#00e5a0,#00c8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sc{width:160px;height:160px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:20px auto;font-size:2.2rem;font-weight:800;border:5px solid rgba(0,229,160,.2);}
+.sc small{font-size:.78rem;font-weight:500;color:#8ab;margin-top:3px;}
+.rs{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0 28px;}
+.stb{background:rgba(5,20,40,.8);border:1px solid rgba(0,229,160,.2);border-radius:16px;padding:14px 22px;min-width:100px;}
+.stb .sv{font-size:1.7rem;font-weight:800;}
+.stb .sl{font-size:.75rem;color:#8ab;margin-top:3px;}
+.btn-r{background:linear-gradient(90deg,#ffd200,#ff6b35);color:#05101f;border:none;padding:14px 44px;border-radius:50px;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 6px 28px rgba(255,210,0,.4);transition:all .3s;font-family:'Poppins',sans-serif;}
+.btn-r:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(255,210,0,.6);}
+.cfw{position:fixed;inset:0;pointer-events:none;z-index:999;}
+.cf{position:absolute;animation:fall linear forwards;}
+@keyframes fall{0%{transform:translateY(-10px) rotate(0);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+</style></head>
+<body>
+<canvas id="bg"></canvas><div class="go"></div>
+<div id="app">
+  <div id="splash">
+    <div style="font-size:3rem;margin-bottom:6px;">&#x1F9FE;</div>
+    <h1>GST Master Quiz</h1>
+    <p style="color:#8ab;margin-bottom:20px;">43 MCQs + 2 Descriptive &mdash; Same complete set every retake</p>
+    <div class="topic-grid" id="tg"></div>
+    <div style="color:#8ab;margin-bottom:28px;font-size:.88rem;">&#x1F4CB; <b style="color:#00e5a0;">45 Questions</b> &nbsp;|&nbsp; &#x270D;&#xFE0F; 2 Descriptive &nbsp;|&nbsp; &#x1F4A1; Explanations &nbsp;|&nbsp; &#x1F504; Same Order on Retake</div>
+    <button class="btn-s" onclick="startQuiz()">&#x1F680; Start Quiz</button>
+  </div>
+  <div id="quiz">
+    <div class="hb"><div class="sb">&#x2B50; Score: <span id="sc">0</span></div><div class="qc">Q <span id="qn">1</span> / 45</div></div>
+    <div class="pw"><div class="pb" id="pb" style="width:0%"></div></div>
+    <div class="fin" id="fb">&#x1F3C1; Final Question!</div>
+    <div id="catrow"></div>
+    <div class="qcard" id="qcard">
+      <div class="qt" id="qt"></div>
+      <div id="qb"></div>
+      <div class="exp" id="ex"></div>
+    </div>
+    <button class="btn-n" id="nb">Next Question &rarr;</button>
+  </div>
+  <div id="result">
+    <span class="re" id="re"></span>
+    <h2 id="rt"></h2>
+    <p id="rsub" style="color:#8ab;margin-bottom:8px;font-size:.95rem;"></p>
+    <div class="sc" id="scc"><span id="sp">0%</span><small id="sr"></small></div>
+    <div class="rs">
+      <div class="stb"><div class="sv" style="color:#00e5a0" id="cc">0</div><div class="sl">&#x2705; Correct</div></div>
+      <div class="stb"><div class="sv" style="color:#ff5050" id="wc">0</div><div class="sl">&#x274C; Wrong</div></div>
+      <div class="stb"><div class="sv" style="color:#ffd200" id="sk">0</div><div class="sl">&#x23ED; Skipped</div></div>
+      <div class="stb"><div class="sv" style="color:#00c8ff" id="ts">0</div><div class="sl">&#x2B50; Points</div></div>
+    </div>
+    <button class="btn-r" onclick="retakeQuiz()">&#x1F504; Retake Full Quiz</button>
+  </div>
+</div>
+<script>
+(function(){
+  var cv=document.getElementById('bg'),ctx=cv.getContext('2d'),W,H,P=[];
+  var SY=['\u20B9','%','GST','GSTR-1','GSTR-3B','ITC','IRN','E-WAY','\uD83D\uDCC4','\uD83D\uDCCA','\uD83E\uDDFE','\uD83D\uDCB9','GSTIN','TAX','IMS','HSN','CGST','SGST','IGST','TDS','2B','9C'];
+  var CL=['rgba(0,229,160,','rgba(0,200,255,','rgba(255,210,0,','rgba(183,33,255,','rgba(255,107,53,'];
+  function rsz(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+  function mk(){return{x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:-(Math.random()*.45+.1),s:SY[Math.floor(Math.random()*SY.length)],c:CL[Math.floor(Math.random()*CL.length)],a:Math.random()*.3+.05,sz:Math.random()*11+7,r:Math.random()*Math.PI*2,rv:(Math.random()-.5)*.01,l:0,ml:300+Math.random()*400};}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<P.length;i++){
+      var p=P[i];p.x+=p.vx;p.y+=p.vy;p.r+=p.rv;p.l++;
+      if(p.y<-40||p.l>p.ml){P[i]=mk();continue;}
+      var fd=p.l<50?p.l/50:p.l>p.ml-50?(p.ml-p.l)/50:1;
+      ctx.save();ctx.globalAlpha=p.a*fd;ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.font=p.sz+'px Poppins,sans-serif';ctx.fillStyle=p.c+'1)';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(p.s,0,0);ctx.restore();
+    }
+    requestAnimationFrame(draw);
+  }
+  rsz();for(var i=0;i<50;i++){var p=mk();p.l=Math.random()*p.ml;P.push(p);}
+  window.addEventListener('resize',rsz);draw();
+})();
+
+var Q=[
+  {t:'m',cat:'GSTR-1',col:'#f7971e',q:'What is the due date for filing GSTR-1 for taxpayers with aggregate turnover exceeding \u20B95 crore?',o:['11th of the following month','13th of the following month','20th of the following month','25th of the following month'],a:0,e:'Taxpayers with turnover above \u20B95 crore must file GSTR-1 by the <b>11th of the following month</b>, covering all outward supply details.'},
+  {t:'m',cat:'GSTR-1',col:'#f7971e',q:'Which table in GSTR-1 captures B2B invoice details?',o:['Table 4','Table 5','Table 6','Table 7'],a:0,e:'<b>Table 4 of GSTR-1</b> captures B2B taxable outward supplies. Table 5=B2C large; Table 6=exports; Table 7=B2C small.'},
+  {t:'m',cat:'GSTR-1',col:'#f7971e',q:'HSN-wise summary of outward supplies is reported in which table of GSTR-1?',o:['Table 9','Table 10','Table 12','Table 13'],a:2,e:'<b>Table 12 of GSTR-1</b> captures HSN-wise summary of outward supplies. From FY 2022-23, 4/6/8-digit HSN is mandatory based on turnover slab.'},
+  {t:'m',cat:'GSTR-1',col:'#f7971e',q:'Under the QRMP scheme, what is the due date for quarterly GSTR-1?',o:['13th of month after quarter end','20th of month after quarter end','25th of month after quarter end','30th of month after quarter end'],a:0,e:'Under <b>QRMP</b>, quarterly GSTR-1 is due by the <b>13th of the month after the quarter ends</b>.'},
+  {t:'m',cat:'GSTR-1A',col:'#ff6b6b',q:'What is the primary purpose of GSTR-1A?',o:['File nil outward returns','Allow suppliers to amend GSTR-1 based on IMS recipient actions','Claim input tax credit','Pay outstanding tax liability'],a:1,e:'<b>GSTR-1A</b> is auto-drafted based on recipient IMS actions, allowing the supplier to accept or reject amendment requests.'},
+  {t:'m',cat:'GSTR-1A',col:'#ff6b6b',q:'GSTR-1A was introduced alongside which system in 2024?',o:['E-Invoicing Portal','Invoice Management System (IMS)','QRMP Scheme','GSTN Offline Tool'],a:1,e:'GSTR-1A was launched with the <b>Invoice Management System (IMS)</b> on 1st October 2024.'},
+  {t:'m',cat:'GSTR-2A',col:'#a29bfe',q:'GSTR-2A is best described as:',o:['A return filed by the taxpayer','A dynamic read-only auto-drafted inward supply statement','A static monthly ITC statement generated on the 14th','An annual reconciliation form'],a:1,e:'<b>GSTR-2A is dynamic and read-only</b> \u2014 it auto-updates whenever suppliers file GSTR-1/5/6/7/8.'},
+  {t:'m',cat:'GSTR-2A',col:'#a29bfe',q:'What is the key difference between GSTR-2A and GSTR-2B?',o:['2A is static; 2B is dynamic','2A is dynamic (real-time); 2B is static (generated on the 14th)','Both are identical','2B is filed by the supplier'],a:1,e:'<b>GSTR-2A is dynamic</b> (real-time); <b>GSTR-2B is static</b> \u2014 generated once on the 14th and unchanged.'},
+  {t:'m',cat:'GSTR-2B',col:'#6c5ce7',q:'On which fixed date is GSTR-2B generated every month?',o:['11th','14th','20th','1st of next month'],a:1,e:'<b>GSTR-2B is generated on the 14th</b> every month, covering GSTR-1/IFF filed from the 14th of the prior month to the 13th of the current month.'},
+  {t:'m',cat:'GSTR-2B',col:'#6c5ce7',q:'ITC eligibility in GSTR-2B is based on which supplier filing?',o:["Supplier's GSTR-3B","Supplier's GSTR-1/IFF filed between 14th of prev month and 13th of current month","Recipient's purchase register","E-way bill data only"],a:1,e:'GSTR-2B reflects ITC from <b>supplier GSTR-1/IFF in the cut-off period (14th prev \u2192 13th current)</b>.'},
+  {t:'m',cat:'GSTR-2B',col:'#6c5ce7',q:'Which statement about GSTR-2B is CORRECT?',o:['Recipient can modify GSTR-2B entries','GSTR-2B is read-only; the recipient cannot modify it','The supplier files GSTR-2B','GSTR-2B replaces GSTR-3B for ITC purposes'],a:1,e:'<b>GSTR-2B is read-only</b>. Taxpayers reconcile it with their purchase register and claim eligible ITC in GSTR-3B Table 4.'},
+  {t:'d',cat:'ITC Reconciliation',col:'#00e5a0',q:'Explain the concept of Input Tax Credit (ITC) reconciliation under GST. How is GSTR-2B used in this process, and what are the key conditions a taxpayer must satisfy to legally claim ITC?',
+   ma:'<b>ITC Reconciliation</b> is the process of matching ITC available in GSTR-2B against the purchase register before claiming in GSTR-3B.<br><br><b>How GSTR-2B is Used:</b><br>\u2022 GSTR-2B is a static ITC statement generated on the 14th of each month.<br>\u2022 Taxpayers compare GSTR-2B line-by-line with their purchase register to identify: matched ITC (claimable), unmatched ITC (cannot claim yet), and excess ITC (must be reversed).<br><br><b>Key Conditions \u2014 Section 16, CGST Act:</b><br>1. Possess a valid <b>tax invoice or debit note</b> from a registered supplier.<br>2. Goods or services must have been <b>actually received</b>.<br>3. Tax must have been <b>actually paid</b> to the government by the supplier.<br>4. Taxpayer must have <b>filed their GST returns</b>.<br>5. ITC must <b>reflect in GSTR-2B</b>.<br><br><b>Restrictions:</b><br>\u2022 ITC reversed if payment not made to supplier within <b>180 days</b>.<br>\u2022 Certain items blocked under <b>Section 17(5)</b> (e.g., motor vehicles for personal use, food and beverages).<br>\u2022 Last date to claim ITC for a FY is the <b>November GSTR-3B of the following FY</b>.'},
+  {t:'m',cat:'GSTR-3A',col:'#fd79a8',q:'What is GSTR-3A?',o:['A return for composition taxpayers','A system-generated notice to taxpayers who fail to file returns on time','An annual reconciliation statement','A return for Input Service Distributors'],a:1,e:'<b>GSTR-3A is a system-generated default notice</b> issued to taxpayers who have not filed GSTR-1, GSTR-3B, GSTR-4, or GSTR-8 by the due date.'},
+  {t:'m',cat:'GSTR-3B',col:'#00b894',q:'GSTR-3B is best described as:',o:['An invoice-level outward supply return','A monthly/quarterly self-declared summary return for tax liability and ITC','An annual return filed after audit','A return for TDS deductors'],a:1,e:'<b>GSTR-3B is a self-declared summary return</b> reporting total outward supplies, ITC availed, and net tax payable.'},
+  {t:'m',cat:'GSTR-3B',col:'#00b894',q:'What is the due date for GSTR-3B for taxpayers with aggregate turnover exceeding \u20B95 crore?',o:['20th of the following month','22nd of the following month','24th of the following month','25th of the following month'],a:0,e:'Taxpayers with turnover above \u20B95 crore file GSTR-3B by the <b>20th of the following month</b>.'},
+  {t:'m',cat:'GSTR-3B',col:'#00b894',q:'ITC availed is declared in which table of GSTR-3B?',o:['Table 3.1','Table 4','Table 5','Table 6.1'],a:1,e:'<b>Table 4 of GSTR-3B</b> captures ITC available, ineligible ITC, and net ITC availed across inputs, capital goods, and input services.'},
+  {t:'m',cat:'GSTR-3B',col:'#00b894',q:'Under QRMP, how is tax paid in months 1 and 2 of a quarter?',o:['By filing a full GSTR-3B','Via PMT-06 challan using Fixed Sum Method (35%) or Self-Assessment Method','No payment is required','Only through ITC utilization'],a:1,e:'Under <b>QRMP</b>, months 1 and 2 use <b>PMT-06 challan</b> \u2014 Fixed Sum Method (35%) or Self-Assessment Method.'},
+  {t:'m',cat:'GSTR-3B',col:'#00b894',q:'Regular outward taxable supplies are declared in which GSTR-3B table?',o:['Table 3.1(a)','Table 3.2','Table 4','Table 5'],a:0,e:'<b>Table 3.1(a)</b> captures outward taxable supplies (excluding zero-rated, nil-rated, and exempt).'},
+  {t:'m',cat:'GSTR-6',col:'#e17055',q:'GSTR-6 is filed by which category of taxpayer?',o:['Regular taxpayers','Input Service Distributors (ISD)','Composition taxpayers','TDS deductors under GST'],a:1,e:'<b>GSTR-6 is filed by Input Service Distributors (ISD)</b> who receive input service invoices and distribute ITC to branches under the same PAN.'},
+  {t:'m',cat:'GSTR-6',col:'#e17055',q:'What is the due date for filing GSTR-6?',o:['11th of the following month','13th of the following month','20th of the following month','25th of the following month'],a:1,e:'<b>GSTR-6 is due by the 13th</b> of the following month.'},
+  {t:'m',cat:'GSTR-9',col:'#0984e3',q:'GSTR-9 is the annual return filed by:',o:['Composition taxpayers','Regular taxpayers (excl. composition, NRTP, ISD, TDS/TCS deductors)','Non-resident foreign taxpayers','All GST registered persons'],a:1,e:'<b>GSTR-9</b> is the annual return for regular taxpayers, consolidating all monthly/quarterly return data for the full financial year.'},
+  {t:'m',cat:'GSTR-9',col:'#0984e3',q:'GSTR-9 is mandatory for taxpayers with aggregate annual turnover exceeding:',o:['\u20B91 crore','\u20B92 crore','\u20B95 crore','\u20B910 crore'],a:1,e:'<b>GSTR-9 is mandatory above \u20B92 crore</b>. Taxpayers up to \u20B92 crore are exempt but may file voluntarily.'},
+  {t:'m',cat:'GSTR-9',col:'#0984e3',q:'What is the due date for filing GSTR-9?',o:['30th November of the next year','31st December of the next year','31st March of the next year','30th September of the next year'],a:1,e:'<b>GSTR-9 is due by 31st December</b> of the following year, subject to CBIC extensions.'},
+  {t:'m',cat:'GSTR-9',col:'#0984e3',q:'Table 8 of GSTR-9 reconciles:',o:['Outward supplies vs GSTR-1','ITC per GSTR-2A/2B vs ITC availed in GSTR-3B','Tax paid vs tax liability','HSN summary of purchases'],a:1,e:'<b>Table 8 of GSTR-9</b> reconciles ITC from GSTR-2A with ITC claimed in GSTR-3B. Excess must be reversed.'},
+  {t:'m',cat:'GSTR-9',col:'#0984e3',q:'Which table in GSTR-9 captures ITC availed during the year?',o:['Table 4','Table 6','Table 8','Table 10'],a:1,e:'<b>Table 6 of GSTR-9</b> captures ITC availed on inputs, input services, and capital goods for the full financial year.'},
+  {t:'m',cat:'GSTR-9A',col:'#74b9ff',q:'GSTR-9A is the annual return filed by:',o:['Regular GST taxpayers','Composition scheme taxpayers','Input Service Distributors','Non-resident foreign taxpayers'],a:1,e:'<b>GSTR-9A is filed by Composition Scheme taxpayers</b>, consolidating all quarterly CMP-08 statements for the year.'},
+  {t:'m',cat:'GSTR-9A',col:'#74b9ff',q:'The quarterly self-assessment statement that feeds into GSTR-9A is:',o:['GSTR-4','CMP-08','GSTR-1','GSTR-7'],a:1,e:'<b>CMP-08</b> is the quarterly self-assessed tax statement for composition taxpayers. GSTR-9A consolidates all four CMP-08 filings.'},
+  {t:'m',cat:'GSTR-9C',col:'#55efc4',q:'GSTR-9C is best described as:',o:['Annual return for regular taxpayers','Reconciliation statement between audited financials and GSTR-9','A quarterly return for large taxpayers','An import-export transaction return'],a:1,e:'<b>GSTR-9C is a reconciliation statement</b> comparing GSTR-9 data with audited annual financial statements.'},
+  {t:'m',cat:'GSTR-9C',col:'#55efc4',q:'GSTR-9C is mandatory for taxpayers with annual turnover exceeding:',o:['\u20B92 crore','\u20B95 crore','\u20B910 crore','\u20B920 crore'],a:1,e:'<b>GSTR-9C is mandatory above \u20B95 crore</b>. Taxpayers between \u20B92\u20135 crore file GSTR-9 only.'},
+  {t:'m',cat:'GSTR-9C',col:'#55efc4',q:'Since FY 2020-21, GSTR-9C must be:',o:['Certified only by a Chartered Accountant','Certified only by a Cost Accountant','Self-certified by the taxpayer','Approved by a GST officer'],a:2,e:'From <b>FY 2020-21, GSTR-9C is self-certified by the taxpayer</b> \u2014 no CA or CMA required. Amended via Finance Act 2021.'},
+  {t:'m',cat:'IMS',col:'#fd79a8',q:'IMS stands for:',o:['Invoice Management Software','Invoice Management System','Integrated Matching System','Input Monitoring System'],a:1,e:'<b>IMS = Invoice Management System</b> \u2014 a GSTN portal facility (Oct 2024) for recipients to view and act on supplier invoices.'},
+  {t:'m',cat:'IMS',col:'#fd79a8',q:'The Invoice Management System (IMS) was launched from:',o:['October 2023','April 2024','October 2024','January 2025'],a:2,e:'<b>IMS was launched on 1st October 2024</b> by GSTN to help taxpayers manage inward invoices and control ITC claims.'},
+  {t:'m',cat:'IMS',col:'#fd79a8',q:'What are the three actions a recipient can take on invoices in IMS?',o:['Only Accept','Accept or Reject only','Accept, Reject, or Pending','Accept, Reject, Delete, or Modify'],a:2,e:'In IMS: <b>Accept</b> (ITC flows to GSTR-2B), <b>Reject</b> (ITC excluded), or <b>Pending</b> (defer to next period).'},
+  {t:'m',cat:'IMS',col:'#fd79a8',q:'If no action is taken on an invoice in IMS, it is treated as:',o:['Automatically Rejected','Deemed Accepted','Pending indefinitely','Deleted from the system'],a:1,e:'Invoices with no action taken are treated as <b>Deemed Accepted</b>. ITC flows into GSTR-2B automatically.'},
+  {t:'d',cat:'E-Invoicing Workflow',col:'#fdcb6e',q:"Describe the complete E-Invoicing process under GST \u2014 from invoice creation in the supplier's system all the way to auto-population in GSTR-1. Include the role of the IRP, how IRN is generated, and what the Signed QR Code contains.",
+   ma:'<b>E-Invoicing End-to-End Workflow:</b><br><br><b>Step 1 \u2014 Invoice Creation:</b> Supplier generates the invoice in their ERP in the GST-prescribed JSON format.<br><br><b>Step 2 \u2014 Upload to IRP:</b> JSON is uploaded to the <b>Invoice Registration Portal (IRP)</b> \u2014 NIC or private IRPs (ClearTax, Cygnet, Masters India).<br><br><b>Step 3 \u2014 IRP Validation:</b> IRP checks GSTIN validity, mandatory fields, schema compliance, and verifies no duplicate IRN exists.<br><br><b>Step 4 \u2014 IRN Generation:</b> IRP generates a unique <b>Invoice Reference Number (IRN)</b> \u2014 a 64-character hash of: Supplier GSTIN + Document Number + Financial Year + Document Type.<br><br><b>Step 5 \u2014 Digital Signing + QR Code:</b> IRP digitally signs the invoice and embeds a <b>Signed QR Code</b> containing: IRN, Supplier and Buyer GSTIN, Invoice date and number, Invoice value, HSN of main item, and a digital signature hash.<br><br><b>Step 6 \u2014 Return to Supplier:</b> Signed e-invoice (with IRN and QR Code) is returned to the supplier. The supplier must print IRN and QR on the physical invoice.<br><br><b>Step 7 \u2014 Auto-Population in GSTR-1:</b> E-invoice data is <b>auto-populated into GSTR-1</b> (Table 4 for B2B, Table 6 for exports). If transport details are included, the <b>e-way bill is also auto-generated</b>.<br><br><b>Cancellation:</b> E-invoice can be cancelled on IRP only within <b>24 hours of generation</b>. Cancelled IRNs cannot be reused.'},
+  {t:'m',cat:'E-Invoicing',col:'#fdcb6e',q:'E-invoicing under GST is mandatory for businesses with aggregate turnover exceeding:',o:['\u20B910 crore','\u20B95 crore','\u20B920 crore','\u20B950 crore'],a:1,e:'Since <b>August 2023, e-invoicing is mandatory above \u20B95 crore</b>. The threshold was reduced from \u20B9500 crore (Oct 2020) to \u20B95 crore.'},
+  {t:'m',cat:'E-Invoicing',col:'#fdcb6e',q:'The unique 64-character reference number generated per e-invoice is called:',o:['Invoice Serial Number (ISN)','Invoice Reference Number (IRN)','GST Invoice Number (GIN)','Tax Reference Number (TRN)'],a:1,e:'Each e-invoice gets a unique <b>Invoice Reference Number (IRN)</b> \u2014 a hash of Supplier GSTIN + Document No + FY + Doc Type.'},
+  {t:'m',cat:'E-Invoicing',col:'#fdcb6e',q:'Maximum time limit to cancel an e-invoice on the IRP is:',o:['72 hours','48 hours','24 hours','7 days'],a:2,e:'Cancellation on IRP is only possible within <b>24 hours of generation</b>. After that it is handled on the GST portal.'},
+  {t:'m',cat:'E-Invoicing',col:'#fdcb6e',q:'Which transaction is NOT covered under e-invoicing?',o:['B2B supply invoices','B2C supply invoices','Export invoices to foreign buyers','Credit notes to registered persons'],a:1,e:'<b>B2C invoices are NOT covered</b> under e-invoicing. The mandate applies to B2B, exports, SEZ, credit/debit notes, and RCM invoices.'},
+  {t:'m',cat:'E-Invoicing',col:'#fdcb6e',q:'The digitally signed QR code on every e-invoice is called:',o:['GST QR Code','IRN QR Code','Signed QR Code','Tax Verification QR Code'],a:2,e:'The IRP embeds a <b>Signed QR Code</b> with IRN, GSTINs, invoice date/number, value, HSN, and a digital signature hash.'},
+  {t:'m',cat:'E-Way Bill',col:'#00cec9',q:'An e-way bill is mandatory when consignment value exceeds:',o:['\u20B910,000','\u20B925,000','\u20B950,000','\u20B91,00,000'],a:2,e:'<b>E-way bill is mandatory above \u20B950,000</b>. For certain notified goods it is required even below this threshold.'},
+  {t:'m',cat:'E-Way Bill',col:'#00cec9',q:'For regular goods by road, e-way bill validity per 200 km (or part) is:',o:['1 day','2 days','3 days','5 days'],a:0,e:'Regular goods get <b>1 day per 200 km</b>. Example: 350 km = 2 days validity.'},
+  {t:'m',cat:'E-Way Bill',col:'#00cec9',q:'An e-way bill nearing expiry can be extended within:',o:['2 hours before or after expiry','4 hours before or after expiry','8 hours before or after expiry','24 hours before or after expiry'],a:2,e:'An e-way bill can be <b>extended within 8 hours before or after expiry</b> by the transporter or consignor/consignee.'},
+  {t:'m',cat:'Reports',col:'#b2bec3',q:'The GSTR-1 vs GSTR-3B comparison report is primarily used for:',o:['Identifying differences between invoice-level GSTR-1 data and summary GSTR-3B data','Claiming GST refunds','Processing additional tax payments','Generating e-way bills'],a:0,e:'The <b>GSTR-1 vs GSTR-3B report</b> flags discrepancies between invoice-level and summary data \u2014 a common trigger for GST notices.'},
+  {t:'m',cat:'Reports',col:'#b2bec3',q:'Annual Aggregate Turnover (AATO) on the GST portal determines:',o:['E-invoicing applicability, GSTR-9C, QRMP eligibility, and HSN digit requirement','Only the e-way bill threshold','Only composition scheme eligibility','Only the GST registration threshold'],a:0,e:'<b>AATO drives multiple thresholds</b>: e-invoicing (above \u20B95 crore), GSTR-9C (above \u20B95 crore), QRMP (up to \u20B95 crore), and HSN digit length.'}
+];
+
+var TC={'GSTR-1':'#f7971e','GSTR-1A':'#ff6b6b','GSTR-2A':'#a29bfe','GSTR-2B':'#6c5ce7','GSTR-3A':'#fd79a8','GSTR-3B':'#00b894','GSTR-6':'#e17055','GSTR-9':'#0984e3','GSTR-9A':'#74b9ff','GSTR-9C':'#55efc4','IMS':'#fd79a8','E-Invoicing':'#fdcb6e','E-Way Bill':'#00cec9','Reports':'#b2bec3','ITC Reconciliation':'#00e5a0','E-Invoicing Workflow':'#fdcb6e'};
+var TOTAL=45,cur=0,score=0,cor=0,wrg=0,answered=false;
+(function(){var cats=[],seen={};Q.forEach(function(q){if(!seen[q.cat]){seen[q.cat]=true;cats.push(q.cat);}});var g=document.getElementById('tg');cats.forEach(function(c){var d=document.createElement('div');d.className='tc';d.textContent=c;d.style.cssText='background:'+(TC[c]||'#636e72')+'25;border:1px solid '+(TC[c]||'#636e72')+';color:'+(TC[c]||'#fff');g.appendChild(d);});})();
+function startQuiz(){cur=0;score=0;cor=0;wrg=0;document.getElementById('splash').style.display='none';document.getElementById('result').style.display='none';document.getElementById('quiz').style.display='block';renderQ();}
+function retakeQuiz(){var cfw=document.getElementById('cfw');if(cfw)cfw.remove();startQuiz();}
+function renderQ(){answered=false;var q=Q[cur];document.getElementById('qn').textContent=cur+1;document.getElementById('sc').textContent=score;document.getElementById('pb').style.width=Math.round(cur/TOTAL*100)+'%';document.getElementById('fb').style.display=(cur===TOTAL-1)?'block':'none';var isDesc=(q.t==='d');var catrow=document.getElementById('catrow');if(isDesc){catrow.innerHTML='<span class="desc-badge">&#x270D;&#xFE0F; Descriptive &mdash; Q'+(cur+1)+'</span>';}else{catrow.innerHTML='<span class="cb" style="background:'+(q.col||'#636e72')+'25;border:1px solid '+(q.col||'#636e72')+';color:'+(q.col||'#636e72')+'">'+q.cat+'</span>';}document.getElementById('qt').textContent=q.q;var ex=document.getElementById('ex');ex.style.display='none';ex.innerHTML='';var qb=document.getElementById('qb');qb.innerHTML='';var nb=document.getElementById('nb');nb.style.display='none';if(isDesc){var ta=document.createElement('textarea');ta.id='da';ta.placeholder='Write your answer here \u2014 include key points, definitions, and examples...';qb.appendChild(ta);nb.textContent='Submit Answer \u2713';nb.onclick=function(){submitDesc(q);};nb.style.display='block';}else{var oc=document.createElement('div');oc.className='opts';var L=['A','B','C','D'];q.o.forEach(function(op,i){var btn=document.createElement('button');btn.className='opt';btn.innerHTML='<span class="ol">'+L[i]+'</span>'+op;(function(idx,b){b.onclick=function(){pick(idx,b,q);};})(i,btn);oc.appendChild(btn);});qb.appendChild(oc);nb.textContent='Next Question \u2192';nb.onclick=function(){nextQ();};}var card=document.getElementById('qcard');card.style.animation='none';void card.offsetHeight;card.style.animation='si .35s ease';}
+function pick(idx,btn,q){if(answered)return;answered=true;var btns=document.querySelectorAll('.opt');for(var i=0;i<btns.length;i++)btns[i].disabled=true;var ok=(idx===q.a);if(ok){btn.classList.add('correct');score+=10;cor++;}else{btn.classList.add('wrong');wrg++;for(var i=0;i<btns.length;i++){if(i===q.a)btns[i].classList.add('rc');}}showExp(ok?'&#x2705; Correct!':'&#x274C; Incorrect!',q.e);var nb=document.getElementById('nb');nb.textContent=(cur===TOTAL-1)?'&#x1F3C1; See Results':'Next Question \u2192';nb.onclick=function(){nextQ();};nb.style.display='block';}
+function submitDesc(q){var ta=document.getElementById('da');var txt=ta?ta.value.trim():'';if(ta)ta.disabled=true;var attempted=(txt.length>10);if(attempted){score+=10;cor++;}showExp(attempted?'&#x270D;&#xFE0F; Submitted! Compare with the model answer below:':'&#x23ED;&#xFE0F; Skipped &mdash; Study the model answer carefully:',q.ma);var nb=document.getElementById('nb');nb.textContent=(cur===TOTAL-1)?'&#x1F3C1; See Results':'Next Question \u2192';nb.onclick=function(){nextQ();};nb.style.display='block';answered=true;}
+function showExp(v,txt){var e=document.getElementById('ex');e.innerHTML='<div class="ev">'+v+'</div>'+txt;e.style.display='block';}
+function nextQ(){cur++;if(cur>=TOTAL){showResult();}else{renderQ();}}
+function showResult(){document.getElementById('quiz').style.display='none';document.getElementById('result').style.display='block';document.getElementById('pb').style.width='100%';var pct=Math.round(cor/TOTAL*100);var em='\uD83D\uDE1F',ti='Keep Practicing!',su='Review all topics carefully and retake the quiz!';if(pct>=90){em='\uD83C\uDFC6';ti='GST Champion!';su='Outstanding \u2014 you have truly mastered GST!';}else if(pct>=75){em='\uD83C\uDF1F';ti='Excellent Work!';su='Great GST knowledge \u2014 almost at the top!';}else if(pct>=60){em='\uD83D\uDC4D';ti='Good Job!';su='Solid understanding. Keep pushing!';}else if(pct>=40){em='\uD83D\uDCDA';ti='Keep Studying!';su='A bit more review and you will nail it!';}document.getElementById('re').textContent=em;document.getElementById('rt').textContent=ti;document.getElementById('rsub').textContent=su;document.getElementById('sp').textContent=pct+'%';document.getElementById('sr').textContent=cor+' of '+TOTAL+' correct';document.getElementById('cc').textContent=cor;document.getElementById('wc').textContent=wrg;document.getElementById('sk').textContent=TOTAL-cor-wrg;document.getElementById('ts').textContent=score;var col=pct>=60?'#00e5a0':pct>=40?'#ffd200':'#ff5050';document.getElementById('scc').style.background='conic-gradient('+col+' '+Math.round(pct*3.6)+'deg, rgba(255,255,255,.07) 0deg)';if(pct>=60)doConfetti();}
+function doConfetti(){var cols=['#00e5a0','#00c8ff','#ffd200','#b721ff','#ff6b35','#a29bfe'];var w=document.createElement('div');w.id='cfw';w.className='cfw';for(var i=0;i<120;i++){var c=document.createElement('div');c.className='cf';c.style.cssText='left:'+Math.random()*100+'%;top:-10px;width:'+(5+Math.random()*9)+'px;height:'+(5+Math.random()*9)+'px;background:'+cols[Math.floor(Math.random()*cols.length)]+';border-radius:'+(Math.random()>.5?'50%':'2px')+';animation-duration:'+(2+Math.random()*3)+'s;animation-delay:'+(Math.random()*2.5)+'s;';w.appendChild(c);}document.body.appendChild(w);setTimeout(function(){var el=document.getElementById('cfw');if(el)el.remove();},8000);}
+</script>
+</body></html>
